@@ -1,26 +1,29 @@
 import express from "express";
 import cors from "cors";
-
-// TODO 1: Import connectToMongoDB from ./config/db.js
-// TODO 2: Import studentRouter from ./routes/studentsRoute.js
+import "dotenv/config";
+import { connectToMongoDB } from "./config/db.js";
+import studentsRouter from "./routes/studentsRoute.js";
+import courseRouter from "./routes/courseRoute.js";
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
-// TODO 3: Call connectToMongoDB() here to establish the DB connection
+// Connect to MongoDB
+connectToMongoDB();
 
-// Middleware — already set up for you
+// Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
-app.use(express.static('public'))
+app.use(express.static('public'));
 
-// TODO 4: Mount studentRouter at "/api/students"
-// Hint: app.use("/api/students", studentRouter)
-
+// Routes
 app.get("/", (req, res) => {
   res.send("Server is running ...");
 });
+
+app.use("/api/students", studentsRouter);
+app.use("/api/courses", courseRouter);
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
